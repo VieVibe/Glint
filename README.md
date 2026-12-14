@@ -59,9 +59,17 @@ Windows 应用快捷搜索与文件预览工具。按 `Alt+Space` 搜索应用�
 
 编译缓存、发布目录、日志与本机配置由 `.gitignore` 排除。图标源文件与生成方法见 [图标说明](src/Glint.App/Assets/README.md)。
 
-当前版本支持应用搜索和 Space 文件预览。图片、PDF、文字和 Office 内容处理均限制资源用量，关闭预览会取消加载并释放文件。错误日志位于 `%LOCALAPPDATA%\Glint\logs`，日志会轮换并限制大小。已知验证边界见 [v0.3.3 发布说明](docs/releases/v0.3.3.md)。拼音采用单字读音，多音字可通过自定义别名补充，部分商店应用先以文字首字显示图标。
+当前版本支持应用搜索和 Space 文件预览。图片、PDF、文字和 Office 内容处理均限制资源用量，关闭预览会取消加载并释放文件。错误日志位于 `%LOCALAPPDATA%\Glint\logs`，日志会轮换并限制大小。各版本的验证记录见 [发布说明](docs/releases/)。拼音采用单字读音，多音字可通过自定义别名补充，部分商店应用先以文字首字显示图标。
 
 产品范围见 [项目说明](docs/project-brief.md)，验证覆盖与后续工作见 [开发状态](docs/development-status.md)。
+
+## 官网与发版
+
+官网源码在 [`website/`](website/)，可直接打开 `website/index.html` 预览。下载包和校验文件由 GitHub Releases 提供。
+
+首次部署时，在仓库 **Settings → Pages → Build and deployment** 中将 **Source** 设为 **GitHub Actions**，再从 `main` 运行 **Deploy website**。之后，`main` 上的官网修改会触发部署。
+
+发版时更新 [`Glint.App.csproj`](src/Glint.App/Glint.App.csproj) 的 `Version`，创建对应的 `v<版本>` 标签和 Release 草稿，再从 `main` 运行 **Publish Windows release** 并填写标签。发布成功后，**Deploy website** 会读取 GitHub 的最新稳定版，一起生成版本号、包大小、SHA-256 和对应的附件链接。若在工作流之外发布或调整了最新稳定版，可手动运行 **Deploy website** 刷新官网。
 
 ## 许可证
 

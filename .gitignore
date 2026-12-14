@@ -5,6 +5,7 @@
 *.user
 *.suo
 /artifacts/
+/website/downloads/
 /publish/
 /TestResults/
 /coverage/

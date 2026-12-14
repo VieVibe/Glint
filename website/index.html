@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>轻启 Glint — Windows 应用快捷搜索与文件预览</title>
+<meta name="description" content="轻启 Glint 是 Windows 上的应用快捷搜索与文件预览工具。Alt+Space 搜索并启动应用，Space 预览文件。免费下载 Windows 64 位便携版，MIT 开源。" />
+<meta name="theme-color" content="#FAFBF8" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="轻启 Glint — 你的应用，一键即达" />
+<meta property="og:description" content="Windows 应用快捷搜索与文件预览工具。Alt+Space 搜索应用，Space 预览文件。免费、开源、免安装。" />
+<meta property="og:image" content="assets/glint.png" />
+<link rel="icon" href="favicon.ico" sizes="any" />
+<link rel="icon" href="assets/glint.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/glint.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="轻启 Glint 首页">
+      <img class="brand-mark" src="assets/glint.svg" width="26" height="26" alt="" />
+      <span class="brand-latin">Glint</span>
+      <span class="brand-cn">轻启</span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#search">搜索</a>
+      <a href="#preview">预览</a>
+      <a href="#keys">快捷键</a>
+      <a href="#open">开源</a>
+    </nav>
+    <div class="topbar-actions">
+      <a class="link-quiet topbar-gh" href="https://github.com/VieVibe/Glint" target="_blank" rel="noreferrer">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <a class="btn btn-primary btn-sm" href="#download">下载</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1 class="hero-title">你的应用，<br />一键即达。</h1>
+        <p class="lede">用中文、拼音或首字母快速打开 Windows 应用。选中文件，轻按空格即可预览。</p>
+
+        <div class="hero-keys" aria-hidden="true">
+          <span class="keycap">Alt</span>
+          <span class="keycap-plus">+</span>
+          <span class="keycap keycap-wide">Space</span>
+          <span class="keycap-note">唤出搜索</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" id="heroDownload" href="https://github.com/VieVibe/Glint/releases/latest/download/Glint-win-x64.zip">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2.5v7.2M5 6.9 8 10l3-3.1M3 12.2v.9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-.9"/></svg>
+            下载 Windows 64 位便携版
+          </a>
+          <a class="btn btn-ghost btn-lg" href="https://github.com/VieVibe/Glint" target="_blank" rel="noreferrer">
+            查看源码
+            <span class="btn-tag">GitHub</span>
+          </a>
+        </div>
+
+        <p class="hero-meta">
+          <span>免费下载</span><span class="dot"></span><span>MIT 开源</span><span class="dot"></span><span>免安装</span><span class="dot"></span><span>数据只留在本机</span>
+        </p>
+      </div>
+
+      <!-- live launcher replica -->
+      <div class="hero-demo" id="heroDemo">
+        <div class="launcher" role="group" aria-label="轻启 Glint 交互演示：输入可实时搜索应用">
+          <div class="launcher-bar">
+            <span class="launcher-id">
+              <img src="assets/glint.png" width="20" height="20" alt="" />
+              <span class="launcher-id-latin">Glint</span>
+              <span class="launcher-id-cn">/ 轻启</span>
+            </span>
+            <span class="island" role="status"><span id="islandText">Alt + Space</span></span>
+            <span class="launcher-bar-actions">
+              <span class="launcher-chip">设置</span>
+              <span class="launcher-chip">Esc</span>
+            </span>
+          </div>
+
+          <div class="launcher-field" id="launcherField">
+            <svg class="launcher-glass" viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M14.5 8.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM12.9 12.9 18 18"/></svg>
+            <input id="demoSearch" type="text" autocomplete="off" spellcheck="false" placeholder="搜索应用，随即出发" aria-label="演示搜索框，输入中文、英文或拼音" aria-describedby="demoHint" />
+            <button class="launcher-clear" id="demoClear" type="button" aria-label="清空搜索">×</button>
+          </div>
+
+          <div class="launcher-meta">
+            <span id="demoSection">常用应用</span>
+            <span id="demoCount" class="mono">正在收集应用…</span>
+          </div>
+
+          <ul class="launcher-list" id="demoResults" role="listbox" aria-label="应用搜索结果"></ul>
+
+          <div class="launcher-empty" id="demoEmpty" hidden>
+            <p class="launcher-empty-title">没有找到应用</p>
+            <p class="launcher-empty-hint">换个名称，或在设置中添加便携应用</p>
+          </div>
+
+          <div class="launcher-foot">
+            <span class="mono">↑↓ 选择 &nbsp; ⏎ 打开 &nbsp; Alt+数字 直达</span>
+            <span class="mono" id="demoHotkey">Alt+Space 唤出</span>
+          </div>
+        </div>
+        <p class="demo-hint" id="demoHint">这是可以直接输入的真实演示：试试 <code>wx</code>、<code>vsc</code>、<code>jsq</code> 或 <code>终端</code>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SEARCH ============ -->
+  <section class="band band-search" id="search">
+    <div class="section-inner">
+      <div class="band-copy">
+        <p class="section-mark"><span class="glint-dot" aria-hidden="true"></span>应用搜索</p>
+        <h2 class="h2">中文、英文、拼音，<br />输入什么都能命中</h2>
+        <p class="body-lg">四路匹配同时跑：中文名、英文名、全拼、拼音首字母。常用应用可以固定，别名可以自己写——把「微信」记成 <code>wx</code>、<code>weixin</code> 或 <code>WeChat</code>，随手敲哪个都对。</p>
+        <p class="body">排序先看相关性，再看使用次数与最近使用；最多八条结果，<span class="kbd kbd-inline">Alt</span> 加数字直接打开对应的那一条。输入时只在内存里匹配，不碰硬盘。</p>
+        <ul class="tag-row">
+          <li>相关性优先</li><li>使用次数</li><li>最近使用</li><li>固定应用 ★</li><li>自定义别名</li><li>单实例</li>
+        </ul>
+      </div>
+
+      <div class="specimen" aria-label="匹配方式示例">
+        <div class="specimen-head">
+          <span class="mono">输入</span>
+          <span class="mono">命中</span>
+        </div>
+        <ul class="specimen-rows">
+          <li><span class="mono q"><b>wx</b> / weixin / 微信</span><span class="a">微信</span></li>
+          <li><span class="mono q"><b>vsc</b> / vscode / code</span><span class="a">Visual Studio Code</span></li>
+          <li><span class="mono q"><b>jsq</b> / jisuanqi / 计算器</span><span class="a">计算器</span></li>
+          <li><span class="mono q"><b>wyyy</b> / wangyiyun / 网易云</span><span class="a">网易云音乐</span></li>
+          <li><span class="mono q"><b>ppt</b> / powerpoint / 演示</span><span class="a">PowerPoint</span></li>
+        </ul>
+        <p class="specimen-foot">别名支持中文、英文和拼音，逗号或换行分隔；留空即清除。多音字用别名补齐。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PREVIEW ============ -->
+  <section class="band band-preview" id="preview">
+    <div class="section-inner">
+      <div class="preview-copy">
+        <p class="section-mark"><span class="glint-dot" aria-hidden="true"></span>文件预览</p>
+        <h2 class="h2">选中文件，<br />按一下 <span class="kbd kbd-inline kbd-light">Space</span></h2>
+        <p class="body-lg">在资源管理器或桌面选中文件后按 Space，置顶预览立刻出现。再按 Space 或 Esc 收起，Enter 用默认应用打开。不离开当前窗口，也不用等软件加载。</p>
+        <ul class="file-types">
+          <li>图片</li><li>视频</li><li>PDF</li><li>纯文本</li><li>Word · docx</li><li>Excel · xlsx</li><li>PowerPoint · pptx</li><li>Markdown</li><li>源码</li>
+        </ul>
+        <dl class="preview-controls">
+          <div><dt><span class="kbd kbd-inline kbd-light">←</span> <span class="kbd kbd-inline kbd-light">→</span></dt><dd>PDF 翻页</dd></div>
+          <div><dt><span class="kbd kbd-inline kbd-light">Ctrl</span> <span class="kbd kbd-inline kbd-light">M</span></dt><dd>Markdown 排版 / 源码</dd></div>
+          <div><dt><span class="kbd kbd-inline kbd-light">Ctrl</span> <span class="kbd kbd-inline kbd-light">W</span></dt><dd>源码自动换行</dd></div>
+          <div><dt><span class="kbd kbd-inline kbd-light">Shift</span> + 滚轮</dt><dd>缩放预览</dd></div>
+        </dl>
+      </div>
+
+      <div class="viewer" aria-label="预览演示">
+        <div class="viewer-files" role="tablist" aria-label="可选文件">
+          <button class="file-chip is-active" role="tab" aria-selected="true" data-panel="png" type="button"><span class="file-dot file-img" aria-hidden="true"></span>glint.png</button>
+          <button class="file-chip" role="tab" aria-selected="false" data-panel="pdf" type="button"><span class="file-dot file-pdf" aria-hidden="true"></span>说明.pdf</button>
+          <button class="file-chip" role="tab" aria-selected="false" data-panel="xlsx" type="button"><span class="file-dot file-xls" aria-hidden="true"></span>报表.xlsx</button>
+          <button class="file-chip" role="tab" aria-selected="false" data-panel="md" type="button"><span class="file-dot file-md" aria-hidden="true"></span>README.md</button>
+          <button class="file-chip" role="tab" aria-selected="false" data-panel="cs" type="button"><span class="file-dot file-code" aria-hidden="true"></span>Preview.cs</button>
+        </div>
+
+        <div class="viewer-stage">
+          <!-- PNG -->
+          <div class="panel is-active" id="panel-png" role="tabpanel">
+            <div class="img-canvas">
+              <img class="img-target" id="zoomTarget" src="assets/glint.png" alt="Glint 应用图标预览" width="192" height="192" />
+            </div>
+          </div>
+
+          <!-- PDF -->
+          <div class="panel" id="panel-pdf" role="tabpanel" hidden>
+            <article class="pdf-page" id="pdfPage">
+              <h3>轻启 Glint 使用说明</h3>
+              <p class="pdf-lead">应用快捷搜索与文件预览</p>
+              <p>按 Alt+Space 唤出搜索框。输入中文、英文、拼音全拼或首字母，例如 微信 / weixin / wx。</p>
+              <p>↑↓ 在结果中选择，Enter 启动，Alt+1 至 Alt+8 直接打开对应结果。</p>
+              <p class="pdf-muted">Esc、再次按唤出快捷键或点击其他窗口即可收起；后台托盘图标可打开或退出。</p>
+            </article>
+          </div>
+
+          <!-- XLSX -->
+          <div class="panel" id="panel-xlsx" role="tabpanel" hidden>
+            <div class="sheet">
+              <table>
+                <thead><tr><th>应用</th><th>使用次数</th><th>最近使用</th></tr></thead>
+                <tbody>
+                  <tr><td>微信</td><td>128</td><td>今天 09:41</td></tr>
+                  <tr><td>Visual Studio Code</td><td>96</td><td>今天 09:12</td></tr>
+                  <tr><td>终端</td><td>54</td><td>昨天 21:08</td></tr>
+                  <tr><td>PowerPoint</td><td>31</td><td>昨天 18:22</td></tr>
+                  <tr><td>计算器</td><td>12</td><td>11-24 15:03</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sheet-tabs" role="tablist" aria-label="工作表">
+              <button class="sheet-tab is-active" type="button" role="tab" aria-selected="true">使用记录</button>
+              <button class="sheet-tab" type="button" role="tab" aria-selected="false">汇总</button>
+              <span class="sheet-note mono">只读 · 单元格内容</span>
+            </div>
+          </div>
+
+          <!-- MD -->
+          <div class="panel" id="panel-md" role="tabpanel" hidden>
+            <div class="md-body" id="mdBody">
+              <h3>轻启 Glint</h3>
+              <p class="md-en">Your apps, a keystroke away.</p>
+              <p>Windows 应用快捷搜索与文件预览工具。按 <code>Alt+Space</code> 搜索应用；在资源管理器或桌面选中文件，按 <code>Space</code> 快速预览。</p>
+              <blockquote>官方便携版免费下载，项目采用 MIT 许可证。</blockquote>
+              <ul>
+                <li>中文、英文、全拼、首字母和常见别名搜索</li>
+                <li><code>↑↓</code> 选择，<code>Enter</code> 启动，<code>Alt+1</code> 至 <code>Alt+8</code> 直达</li>
+              </ul>
+              <pre><code>.\scripts\dev.ps1 build
+.\scripts\dev.ps1 run</code></pre>
+            </div>
+            <pre class="md-source" id="mdSource" hidden><code># 轻启 Glint
+Windows 应用快捷搜索与文件预览工具。
+按 `Alt+Space` 搜索应用。</code></pre>
+          </div>
+
+          <!-- CS -->
+          <div class="panel" id="panel-cs" role="tabpanel" hidden>
+            <pre class="code-pane" id="codePane"><code class="code-body"></code></pre>
+          </div>
+        </div>
+
+        <div class="viewer-foot">
+          <div class="zoom" id="zoomBox" hidden>
+            <button type="button" id="zoomOut" aria-label="缩小">−</button>
+            <button type="button" class="zoom-value mono" id="zoomValue" aria-label="恢复默认大小">100%</button>
+            <button type="button" id="zoomIn" aria-label="放大">+</button>
+          </div>
+          <div class="pager" id="pagerBox" hidden>
+            <button type="button" id="pdfPrev" aria-label="上一页">←</button>
+            <span class="mono" id="pdfPageNo">1 / 3</span>
+            <button type="button" id="pdfNext" aria-label="下一页">→</button>
+          </div>
+          <p class="viewer-hint" id="viewerHint">图片预览：滚轮或 <span class="mono">−</span> / <span class="mono">+</span> 调整比例，点击百分比恢复默认。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KEYS ============ -->
+  <section class="band band-keys" id="keys">
+    <div class="section-inner section-inner-narrow">
+      <div class="keys-head">
+        <h2 class="h2">一张表记住全部按键</h2>
+        <p class="body-lg">没有隐藏菜单。所有操作都在键上，习惯之后就不用再想。</p>
+      </div>
+      <ul class="keytable">
+        <li><span class="keys"><span class="kbd">Alt</span><span class="kbd">Space</span></span><span class="key-do">唤出或收起搜索框</span></li>
+        <li><span class="keys"><span class="kbd">Ctrl</span><span class="kbd">Alt</span><span class="kbd">Space</span></span><span class="key-do">备用唤出组合</span></li>
+        <li><span class="keys"><span class="kbd">↑</span><span class="kbd">↓</span></span><span class="key-do">在结果中选择</span></li>
+        <li><span class="keys"><span class="kbd">Enter</span></span><span class="key-do">启动选中的应用</span></li>
+        <li><span class="keys"><span class="kbd">Alt</span><span class="kbd">1</span><span class="kbd-sep">…</span><span class="kbd">8</span></span><span class="key-do">直接打开第 n 条结果</span></li>
+        <li><span class="keys"><span class="kbd">Ctrl</span><span class="kbd">D</span></span><span class="key-do">固定或取消固定</span></li>
+        <li><span class="keys"><span class="kbd">Ctrl</span><span class="kbd">E</span></span><span class="key-do">编辑搜索别名</span></li>
+        <li><span class="keys"><span class="kbd">F2</span></span><span class="key-do">打开设置</span></li>
+        <li><span class="keys"><span class="kbd">F5</span></span><span class="key-do">刷新应用索引</span></li>
+        <li><span class="keys"><span class="kbd">Esc</span></span><span class="key-do">收起到托盘</span></li>
+        <li><span class="keys"><span class="kbd">Space</span></span><span class="key-do">预览 / 关闭预览</span></li>
+        <li><span class="keys"><span class="kbd">Enter</span></span><span class="key-do">预览中用默认应用打开</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ DOWNLOAD ============ -->
+  <section class="band band-download" id="download">
+    <div class="section-inner">
+      <div class="dl-head">
+        <div>
+          <p class="section-mark"><span class="glint-dot" aria-hidden="true"></span>下载</p>
+          <h2 class="h2">下载后解压，就能用</h2>
+          <p class="body-lg">便携版自带运行所需的 .NET，无需安装、无需管理员权限。解压完运行 <span class="mono">Glint.exe</span>，按 <span class="kbd kbd-inline">Alt</span> <span class="kbd kbd-inline">Space</span> 开始。</p>
+        </div>
+        <span class="version-chip mono">最新稳定版<!-- release-tag --></span>
+      </div>
+
+      <div class="dl-grid">
+        <div class="dl-card">
+          <div class="dl-card-head">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3.5 4.5h7v7h-7zM13.5 4.5h7v7h-7zM3.5 12.5h7v7h-7zM13.5 12.5h7v7h-7z"/></svg>
+            <div>
+              <h3>Windows x64 便携版</h3>
+              <p class="mono dl-ver">Glint-win-x64.zip<!-- release-size --></p>
+            </div>
+          </div>
+          <dl class="spec-list">
+            <div><dt>系统</dt><dd>Windows 10 版本 2004 及以上</dd></div>
+            <div><dt>运行时</dt><dd>自带 .NET，双击即用</dd></div>
+            <div><dt>许可</dt><dd>MIT，可商用与再分发</dd></div>
+          </dl>
+          <div class="dl-actions">
+            <a class="btn btn-primary btn-block" id="mainDownload" href="https://github.com/VieVibe/Glint/releases/latest/download/Glint-win-x64.zip">下载 Glint</a>
+            <div class="dl-alt">
+              <a href="https://github.com/VieVibe/Glint/releases/latest" target="_blank" rel="noreferrer">GitHub 官方发布</a>
+              <span class="dot"></span>
+              <a href="https://github.com/VieVibe/Glint/releases" target="_blank" rel="noreferrer">全部版本</a>
+            </div>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li>
+            <span class="step-no mono">1</span>
+            <div><h3>完整解压 ZIP</h3><p>不要只把 <span class="mono">Glint.exe</span> 拖出来。换位置时请连同整个文件夹一起复制。</p></div>
+          </li>
+          <li>
+            <span class="step-no mono">2</span>
+            <div><h3>运行 Glint.exe</h3><p>首次启动会从开始菜单和 Windows 应用列表建立索引。图标出现在托盘。</p></div>
+          </li>
+          <li>
+            <span class="step-no mono">3</span>
+            <div><h3>按 Alt + Space</h3><p>输入应用名即可。退出请使用托盘菜单，而不是任务管理器。</p></div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="checksum">
+        <a class="mono checksum-label" href="https://github.com/VieVibe/Glint/releases/latest/download/SHA256SUMS.txt">SHA-256 校验文件</a>
+        <!-- release-checksum -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OPEN / PRIVACY ============ -->
+  <section class="band band-open" id="open">
+    <div class="section-inner section-inner-narrow">
+      <div class="open-head">
+        <h2 class="h2">不联网、不要账号、<br />源码全部公开</h2>
+        <p class="body-lg">索引、设置和日志都写在本机。软件运行时不访问网络，也没有需要登录的功能。MIT 许可证允许你使用、修改、商用和再分发，只要保留版权与许可文本。</p>
+      </div>
+      <div class="open-grid">
+        <div class="open-item">
+          <h3>数据在本机</h3>
+          <p>设置、使用次数、固定应用和别名保存在 <code>%LOCALAPPDATA%\Glint\settings.json</code>，兼容旧版设置。</p>
+        </div>
+        <div class="open-item">
+          <h3>日志有上限</h3>
+          <p>错误日志位于 <code>%LOCALAPPDATA%\Glint\logs</code>，会轮换并限制大小；关闭预览即取消加载并释放文件。</p>
+        </div>
+        <div class="open-item">
+          <h3>启动项可控</h3>
+          <p>开机启动默认关闭，只在你勾选后写入当前用户的启动项。不抢其他软件的快捷键，注册失败会直接提示。</p>
+        </div>
+        <div class="open-item">
+          <h3>技术栈清楚</h3>
+          <p>C# / .NET 10 / WPF。窗口与系统集成在 <code>src/Glint.App</code>，目录、匹配与排序在 <code>src/Glint.Core</code>。</p>
+        </div>
+      </div>
+      <div class="open-links">
+        <a class="btn btn-ghost" href="https://github.com/VieVibe/Glint" target="_blank" rel="noreferrer">GitHub 仓库</a>
+        <a class="btn btn-ghost" href="https://github.com/VieVibe/Glint/issues" target="_blank" rel="noreferrer">反馈问题</a>
+        <a class="btn btn-ghost" href="https://github.com/VieVibe/Glint/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT 许可证</a>
+        <a class="btn btn-ghost" href="https://github.com/VieVibe/Glint/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noreferrer">第三方声明</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <img src="assets/glint.svg" width="28" height="28" alt="" />
+      <p class="foot-name">Glint <span>轻启</span></p>
+      <p class="foot-tag">Your apps, a keystroke away.</p>
+    </div>
+    <nav class="foot-nav" aria-label="页脚导航">
+      <div>
+        <h3>产品</h3>
+        <a href="#download">下载</a>
+        <a href="https://github.com/VieVibe/Glint/releases" target="_blank" rel="noreferrer">全部版本</a>
+        <a href="#keys">快捷键</a>
+        <a href="#preview">文件预览</a>
+      </div>
+      <div>
+        <h3>源码</h3>
+        <a href="https://github.com/VieVibe/Glint" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/VieVibe/Glint/issues" target="_blank" rel="noreferrer">问题反馈</a>
+        <a href="https://github.com/VieVibe/Glint/blob/main/LICENSE" target="_blank" rel="noreferrer">许可证</a>
+      </div>
+      <div>
+        <h3>作者</h3>
+        <a href="https://github.com/VieVibe" target="_blank" rel="noreferrer">VieVibe</a>
+        <a href="https://github.com/VieVibe/Glint/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noreferrer">第三方组件</a>
+      </div>
+    </nav>
+  </div>
+  <div class="foot-base">
+    <p>© 2026 VieVibe · MIT 许可证</p>
+    <p class="mono">win-x64</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

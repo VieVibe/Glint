@@ -6,7 +6,7 @@
         Title="快速预览 · 轻启 Glint" Icon="Assets/glint.ico"
         Width="960" Height="720" MinWidth="460" MinHeight="300"
         WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="Manual"
-        Background="#F7F9F5" Topmost="True" ShowActivated="True"
+        Background="#EFF0F2" Topmost="True" ShowActivated="True"
         FontFamily="Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True"
         PreviewKeyDown="OnPreviewKeyDown" PreviewMouseWheel="OnPreviewMouseWheel"
         Loaded="OnLoaded" Closed="OnClosed" Deactivated="OnDeactivated">
@@ -15,9 +15,13 @@
                             CornerRadius="12" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
     <Window.Resources>
-        <SolidColorBrush x:Key="Ink" Color="#203129" />
-        <SolidColorBrush x:Key="Muted" Color="#52655B" />
-        <SolidColorBrush x:Key="Frame" Color="#D7E1D8" />
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Glass.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
+        <SolidColorBrush x:Key="Ink" Color="#152D43" />
+        <SolidColorBrush x:Key="Muted" Color="#324D64" />
+        <SolidColorBrush x:Key="Frame" Color="#CFFFFFFF" />
         <Style x:Key="ActionButton" TargetType="ButtonBase">
             <Setter Property="Padding" Value="11,6" />
             <Setter Property="MinHeight" Value="32" />
@@ -28,19 +32,19 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ButtonBase">
-                        <Border x:Name="Surface" CornerRadius="7" Background="{TemplateBinding Background}"
+                        <Border x:Name="Surface" CornerRadius="16" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#E6EFE7" />
+                                <Setter TargetName="Surface" Property="Background" Value="#DCFFFFFF" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#D9E8DC" />
+                                <Setter TargetName="Surface" Property="Background" Value="#94D9F7" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#5A8068" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#3272A2" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Surface" Property="Opacity" Value=".4" />
@@ -54,19 +58,21 @@
         <Style TargetType="ToggleButton" BasedOn="{StaticResource ActionButton}">
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="#DFEBE1" />
-                    <Setter Property="BorderBrush" Value="#B8CCBC" />
+                    <Setter Property="Background" Value="#AEEDFF" />
+                    <Setter Property="BorderBrush" Value="#F0FFFF" />
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="Keycap" TargetType="Border">
             <Setter Property="Padding" Value="5,1" />
             <Setter Property="CornerRadius" Value="4" />
-            <Setter Property="Background" Value="#EEF3EE" />
+            <Setter Property="Background" Value="#B2FFFFFF" />
         </Style>
+    </ResourceDictionary>
     </Window.Resources>
-    <Border Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}"
-            BorderBrush="{StaticResource Frame}" BorderThickness="1" CornerRadius="12">
+    <Grid ClipToBounds="True">
+    <Image x:Name="Backdrop" Stretch="Fill" IsHitTestVisible="False"/>
+    <Border x:Name="Tint" Background="{StaticResource Frost}" BorderBrush="{StaticResource Rim}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="68" />
@@ -77,9 +83,9 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border MinWidth="44" Height="40" Padding="7,0" CornerRadius="9" Background="#E3EDE4" VerticalAlignment="Center">
+                <Border MinWidth="44" Height="40" Padding="7,0" CornerRadius="18" Background="{StaticResource Obsidian}" VerticalAlignment="Center">
                     <TextBlock x:Name="FileTypeLabel" MaxWidth="68" TextTrimming="CharacterEllipsis"
-                               FontSize="11" FontWeight="SemiBold" Foreground="#355746" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                               FontSize="11" FontWeight="SemiBold" Foreground="#F0F2F4" VerticalAlignment="Center" HorizontalAlignment="Center" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
                     <TextBlock x:Name="FileNameLabel" FontSize="17" FontWeight="SemiBold"
@@ -92,7 +98,7 @@
                             ToolTip="切换 Markdown 排版和源码 (Ctrl+M)" Click="OnMarkdownModeClick" />
                     <ToggleButton x:Name="WrapButton" Content="换行" Visibility="Collapsed" Margin="0,0,6,0" ToolTip="自动换行 (Ctrl+W)"
                                   AutomationProperties.Name="自动换行 (Ctrl+W)" />
-                    <Button Background="#E3EDE4" Foreground="#214D37" Click="OnOpenClick" ToolTip="使用默认应用打开 (Enter)"
+                    <Button Background="{StaticResource Lens}" Foreground="#173954" Click="OnOpenClick" ToolTip="使用默认应用打开 (Enter)"
                             AutomationProperties.Name="用默认应用打开">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="打开" VerticalAlignment="Center" />
@@ -106,8 +112,8 @@
                     </Button>
                 </StackPanel>
             </Grid>
-            <Border Grid.Row="1" Margin="12,0" Background="#EAF0EA" BorderBrush="{StaticResource Frame}" BorderThickness="1"
-                    CornerRadius="9" ClipToBounds="True">
+            <Border Grid.Row="1" Margin="12,0" Background="#42FFFFFF" BorderBrush="{StaticResource Frame}" BorderThickness="1"
+                    CornerRadius="18" ClipToBounds="True">
                 <Grid Margin="1">
                     <Grid x:Name="VisualSurface" Visibility="Collapsed" Margin="14" SizeChanged="OnVisualSizeChanged">
                         <ScrollViewer x:Name="VisualScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
@@ -120,7 +126,7 @@
                             </Grid>
                         </ScrollViewer>
                     </Grid>
-                    <Border x:Name="DocumentSurface" Visibility="Collapsed" Background="#FCFDFB" CornerRadius="7" Padding="13,10,5,5">
+                    <Border x:Name="DocumentSurface" Visibility="Collapsed" Background="#F3FFFFFF" CornerRadius="16" Padding="13,10,5,5">
                         <edit:TextEditor x:Name="DocumentText" IsReadOnly="True" Foreground="{StaticResource Ink}"
                                          Background="Transparent" LineNumbersForeground="#66796E" BorderThickness="0"
                                          FontFamily="Cascadia Mono, Consolas, Microsoft YaHei UI" FontSize="14"
@@ -128,11 +134,11 @@
                                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                                          AutomationProperties.Name="文档预览内容" />
                     </Border>
-                    <FlowDocumentScrollViewer x:Name="MarkdownView" Visibility="Collapsed" Background="#FCFDFB"
+                    <FlowDocumentScrollViewer x:Name="MarkdownView" Visibility="Collapsed" Background="#F3FFFFFF"
                                               MinZoom="50" MaxZoom="300" IsToolBarVisible="False"
                                               HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                                               AutomationProperties.Name="Markdown 排版预览" />
-                    <DockPanel x:Name="WorkbookView" Visibility="Collapsed" Background="#FCFDFB">
+                    <DockPanel x:Name="WorkbookView" Visibility="Collapsed" Background="#F3FFFFFF">
                         <ComboBox x:Name="WorksheetPicker" DockPanel.Dock="Top" HorizontalAlignment="Left"
                                   MinWidth="160" MaxWidth="320" Margin="10,8" Padding="6,3"
                                   DisplayMemberPath="Name" SelectionChanged="OnWorksheetChanged"
@@ -140,8 +146,8 @@
                         <DataGrid x:Name="WorkbookGrid" AutoGenerateColumns="False" IsReadOnly="True"
                                   EnableColumnVirtualization="True" CanUserSortColumns="False"
                                   CanUserReorderColumns="False" CanUserResizeRows="False"
-                                  BorderThickness="0" Background="#FCFDFB" RowBackground="#FCFDFB"
-                                  AlternatingRowBackground="#F1F5F0" RowHeaderWidth="54"
+                                  BorderThickness="0" Background="#F3FFFFFF" RowBackground="#F3FFFFFF"
+                                  AlternatingRowBackground="#EEF0F2" RowHeaderWidth="54"
                                   HorizontalGridLinesBrush="{StaticResource Frame}" VerticalGridLinesBrush="{StaticResource Frame}"
                                   SelectionUnit="CellOrRowHeader" ClipboardCopyMode="ExcludeHeader"
                                   AutomationProperties.Name="Excel 工作表内容">
@@ -153,7 +159,7 @@
                         </DataGrid>
                     </DockPanel>
                     <StackPanel x:Name="MessagePanel" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30" MaxWidth="500">
-                        <Border Width="52" Height="52" Background="#DCE9DE" CornerRadius="14" Margin="0,0,0,16">
+                        <Border Width="52" Height="52" Background="#B5FFFFFF" CornerRadius="14" Margin="0,0,0,16">
                             <Path Data="M 2,1 L 12,1 L 17,6 L 17,21 L 2,21 Z M 12,1 L 12,6 L 17,6 M 6,11 L 13,11 M 6,15 L 13,15"
                                   Width="19" Height="23" StrokeThickness="1.4" Stroke="#4B6E56" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -177,7 +183,7 @@
                             AutomationProperties.Name="视频进度" />
                     <TextBlock x:Name="TimeLabel" Grid.Column="2" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
                 </Grid>
-                <Grid Height="36" TextElement.Foreground="{StaticResource Muted}" TextElement.FontSize="11">
+                <Grid Height="44" TextElement.Foreground="{StaticResource Muted}" TextElement.FontSize="11">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <TextBlock x:Name="StatusLabel" TextTrimming="CharacterEllipsis" Margin="0,0,14,0" VerticalAlignment="Center" />
                     <StackPanel x:Name="ZoomControls" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed"
@@ -201,4 +207,5 @@
             </StackPanel>
         </Grid>
     </Border>
+    </Grid>
 </Window>

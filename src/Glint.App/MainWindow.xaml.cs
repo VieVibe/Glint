@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Glint.App.Services;
 using Glint.Core;
@@ -41,12 +42,24 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ResultsList.SelectionChanged += (_, _) =>
+        {
+            if (ResultsList.SelectedItem != null) UpdateIsland();
+        };
         TextCompositionManager.AddPreviewTextInputStartHandler(SearchBox, (_, _) => composing = true);
         TextCompositionManager.AddPreviewTextInputUpdateHandler(SearchBox, (_, _) => composing = true);
         TextCompositionManager.AddPreviewTextInputHandler(SearchBox, (_, _) =>
             Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () => composing = false));
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (!IsVisible || exiting) return;
+            var dpi = VisualTreeHelper.GetDpi(this);
+            shellWidth = (int)Math.Round(ActualWidth * dpi.DpiScaleX);
+            shellHeight = (int)Math.Round(ActualHeight * dpi.DpiScaleY);
+            DrawShell(progress);
+        });
         Closing += OnClosing;
-        Closed += (_, _) => { quickPreview?.Dispose(); catalogMonitor?.Dispose(); hotkey?.Dispose(); tray?.Dispose(); trayIcon?.Dispose(); };
+        Closed += (_, _) => { StopMotion(); quickPreview?.Dispose(); catalogMonitor?.Dispose(); hotkey?.Dispose(); tray?.Dispose(); trayIcon?.Dispose(); };
     }
 
     public void InitializeLauncher(bool background)
@@ -63,13 +76,14 @@ public partial class MainWindow : Window
             { ShowNotice("设置无法读取或备份，请检查设置目录权限。"); }
         }
         handle = new WindowInteropHelper(this).EnsureHandle();
+        glass = new Glass(this, handle, Backdrop, Tint, settings);
         hotkey = new HotkeyService(handle);
-        hotkey.Pressed += () => { if (IsVisible && IsActive) Hide(); else ShowLauncher(); };
+        hotkey.Pressed += () => { if (IsVisible && IsActive && !dismissing) Dismiss(); else ShowLauncher(); };
         var registered = hotkey.TryRegister(settings.Hotkey);
         if (!registered) ShowNotice($"{settings.Hotkey} 已被占用。请在设置中切换快捷键，或从托盘打开轻启。");
         HotkeyLabel.Text = registered ? settings.Hotkey + " 唤出" : "快捷键被占用";
         CreateTray();
-        try { quickPreview = new QuickPreviewService(Dispatcher) { Enabled = settings.SpacePreviewEnabled }; }
+        try { quickPreview = new QuickPreviewService(Dispatcher, settings) { Enabled = settings.SpacePreviewEnabled }; }
         catch (Win32Exception exception) { ShowNotice("无法启用 Space 文件预览：" + exception.Message); }
         catalogMonitor = new CatalogMonitor();
         catalogMonitor.Changed += () =>
@@ -83,6 +97,66 @@ public partial class MainWindow : Window
         };
         if (!background || !registered) ShowLauncher();
         _ = RefreshIndexAsync();
+    }
+
+    private bool HasIslandAction => !refreshing && ResultsList.SelectedItem is ResultRow
+        && (!string.IsNullOrWhiteSpace(SearchBox.Text) || ResultsList.SelectedIndex > 0);
+
+    private void OnIslandHover(object sender, MouseEventArgs e) => UpdateIsland();
+
+    private void OnIslandPress(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        if (HasIslandAction && ResultsList.SelectedItem is ResultRow row) Launch(row.Entry);
+        else SearchBox.Focus();
+    }
+
+    private void UpdateIsland(bool opening = false)
+    {
+        if (dismissing) return;
+        var selection = ResultsList.SelectedItem as ResultRow;
+        bool hover = Island.IsMouseOver;
+        bool action = HasIslandAction;
+        string label = refreshing ? "正在更新应用…" : action ? selection!.Name
+            : !string.IsNullOrWhiteSpace(SearchBox.Text) ? "没有匹配项"
+            : hover ? $"已收录 {appCount} 个应用" : HotkeyLabel.Text;
+        bool changed = IslandText.Text != label;
+        IslandText.Text = label;
+        IslandKey.Visibility = IslandIcon.Visibility = action ? Visibility.Visible : Visibility.Collapsed;
+        IslandKey.Text = hover ? "打开 ↵" : "↵";
+        IslandText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var width = Math.Clamp(IslandText.DesiredSize.Width + (action ? 104 : 58) + (hover ? 42 : 0),
+            action ? 174 : 126, 310);
+        var height = (action ? 38 : 32) + (hover ? 4 : 0);
+        Morph(WidthProperty, Math.Ceiling(width / 2) * 2, opening ? 94 : Island.Width);
+        Morph(HeightProperty, height, opening ? 26 : Island.Height);
+        if ((changed || opening) && IsVisible && SystemParameters.ClientAreaAnimation)
+        {
+            IslandText.BeginAnimation(OpacityProperty, new DoubleAnimation(.3, 1, TimeSpan.FromMilliseconds(185)));
+            var slide = new TranslateTransform();
+            IslandText.RenderTransform = slide;
+            slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(7, 0, TimeSpan.FromMilliseconds(260))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+
+        void Morph(DependencyProperty property, double target, double current)
+        {
+            if (!opening && (double)Island.GetAnimationBaseValue(property) == target) return;
+            Island.SetValue(property, target);
+            if (!IsVisible || !SystemParameters.ClientAreaAnimation)
+            {
+                Island.BeginAnimation(property, null);
+                return;
+            }
+            var motion = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+            void Frame(double value, int ms, KeySpline curve) => motion.KeyFrames.Add(
+                new SplineDoubleKeyFrame(value, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms)), curve));
+            Frame(current, 0, new KeySpline());
+            Frame(target + (target - current) * .065, 235, new KeySpline(.2, .65, .32, 1));
+            Frame(target - (target - current) * .012, 365, new KeySpline(.32, 0, .42, 1));
+            Frame(target, 470, new KeySpline(.4, 0, .6, 1));
+            Island.BeginAnimation(property, motion);
+        }
     }
 
     private void CreateTray()
@@ -115,12 +189,21 @@ public partial class MainWindow : Window
     public void ShowLauncher()
     {
         if (exiting || dialogOpen) return;
+        bool opening = !IsVisible;
+        bool animate = opening || dismissing;
+        dismissing = false;
         quickPreview?.ClosePreview();
         composing = false;
         SearchBox.Clear();
         UpdateResults();
-        Show();
-        PositionOnActiveScreen();
+        if (!IsVisible)
+        {
+            PositionOnActiveScreen();
+            DrawShell(SystemParameters.ClientAreaAnimation ? 0 : 1);
+            Show();
+        }
+        if (animate) StartMotion();
+        UpdateIsland(opening);
         Activate();
         SetForegroundWindow(handle);
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => { SearchBox.Focus(); Keyboard.Focus(SearchBox); });
@@ -131,6 +214,8 @@ public partial class MainWindow : Window
         var area = Forms.Screen.FromPoint(Forms.Cursor.Position).WorkingArea;
         SetWindowPos(handle, IntPtr.Zero, area.Left + 20, area.Top + 20, 0, 0, 0x0015);
         var bounds = LauncherPlacement.Fit(new(area.Left, area.Top, area.Width, area.Height), GetDpiForWindow(handle) / 96.0);
+        shellWidth = bounds.Width;
+        shellHeight = bounds.Height;
         SetWindowPos(handle, IntPtr.Zero, bounds.X, bounds.Y, bounds.Width, bounds.Height, 0x0014);
     }
 
@@ -139,7 +224,6 @@ public partial class MainWindow : Window
         if (exiting) return;
         if (refreshing) { refreshPending = true; return; }
         refreshing = true;
-        CountLabel.Text = "正在更新应用…";
         UpdateResults(preserveSelection: true);
         try
         {
@@ -186,6 +270,7 @@ public partial class MainWindow : Window
         SectionLabel.Text = string.IsNullOrWhiteSpace(SearchBox.Text)
             ? settings.PinnedApps.Count > 0 ? "固定与常用" : "常用应用" : "搜索结果";
         CountLabel.Text = refreshing ? "正在更新应用…" : $"已收录 {appCount} 个应用";
+        UpdateIsland();
         EmptyState.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         EmptyTitle.Text = refreshing ? "正在收集你的应用" : "没有找到应用";
         EmptyHint.Text = refreshing ? "首次打开需要一点时间，之后搜索会即时响应" : "换个名称，或在设置中添加便携应用";
@@ -200,10 +285,16 @@ public partial class MainWindow : Window
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (dismissing) { e.Handled = true; return; }
         if (composing || e.Key is Key.ImeProcessed or Key.DeadCharProcessed) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (SettingsMenu.IsOpen || resultMenuOpen) return;
-        if (key == Key.Escape) { Hide(); e.Handled = true; return; }
+        if (GlassPanel.IsVisible)
+        {
+            if (key == Key.Escape) { CloseGlassPanel(); e.Handled = true; return; }
+            if (GlassPanel.IsKeyboardFocusWithin) return;
+        }
+        if (key == Key.Escape) { Dismiss(); e.Handled = true; return; }
         if (key == Key.F5) { _ = RefreshIndexAsync(); e.Handled = true; return; }
         if (key == Key.F2) { OnSettingsClick(this, new RoutedEventArgs()); e.Handled = true; return; }
         if (!SearchBox.IsKeyboardFocusWithin && !ResultsList.IsKeyboardFocusWithin) return;
@@ -247,7 +338,7 @@ public partial class MainWindow : Window
             settings.Usage.TryGetValue(entry.Id, out var usage);
             settings.Usage[entry.Id] = new(Math.Min((usage?.Count ?? 0) + 1, 1000000), DateTimeOffset.UtcNow);
             SaveSettings();
-            Hide();
+            Dismiss();
         }
         catch (Exception exception) when (exception is Win32Exception or IOException or InvalidOperationException)
         { ShowNotice("无法打开应用：" + exception.Message); }
@@ -255,17 +346,19 @@ public partial class MainWindow : Window
 
     private void OnResultClick(object sender, MouseButtonEventArgs e)
     {
+        if (dismissing) return;
         if (e.OriginalSource is DependencyObject element && ItemsControl.ContainerFromElement(ResultsList, element) is ListBoxItem item
             && item.DataContext is ResultRow row) Launch(row.Entry);
     }
 
     private void OnDeactivated(object? sender, EventArgs e)
     {
-        if (!exiting && !interaction && !composing && !dialogOpen && !resultMenuOpen) Hide();
+        if (!exiting && !interaction && !composing && !dialogOpen && !resultMenuOpen) Dismiss();
     }
 
     private void OnHeaderDrag(object sender, MouseButtonEventArgs e)
     {
+        if (dismissing) return;
         if (e.OriginalSource is TextBlock or Border or Grid && e.LeftButton == MouseButtonState.Pressed)
         {
             try { DragMove(); }
@@ -315,7 +408,7 @@ public partial class MainWindow : Window
         }
         finally { dialogOpen = false; if (IsVisible) SearchBox.Focus(); }
     }
-    private void OnHideClick(object sender, RoutedEventArgs e) => Hide();
+    private void OnHideClick(object sender, RoutedEventArgs e) => Dismiss();
     private void OnAuthorGitHubClick(object sender, RoutedEventArgs e) => OpenGitHub("https://github.com/VieVibe");
     private void OnProjectGitHubClick(object sender, RoutedEventArgs e) => OpenGitHub("https://github.com/VieVibe/Glint");
 
@@ -333,6 +426,7 @@ public partial class MainWindow : Window
 
     private void OnSettingsClick(object sender, RoutedEventArgs e)
     {
+        if (GlassPanel.IsVisible) { CloseGlassPanel(); return; }
         interaction = true;
         AltSpaceMenu.IsChecked = settings.Hotkey == "Alt+Space";
         CtrlAltSpaceMenu.IsChecked = settings.Hotkey == "Ctrl+Alt+Space";
@@ -359,7 +453,7 @@ public partial class MainWindow : Window
     private void OnSettingsClosed(object sender, RoutedEventArgs e)
     {
         interaction = false;
-        if (IsVisible && !dialogOpen) SearchBox.Focus();
+        if (IsVisible && !dialogOpen && !GlassPanel.IsVisible) SearchBox.Focus();
     }
 
     private async void OnAddPortableClick(object sender, RoutedEventArgs e)
@@ -389,6 +483,7 @@ public partial class MainWindow : Window
         { ShowNotice(value + " 已被其他程序占用，原快捷键保持不变。"); return; }
         settings.Hotkey = value;
         HotkeyLabel.Text = value + " 唤出";
+        UpdateIsland();
         if (tray is not null) tray.Text = "轻启 Glint · " + value;
         ShowNotice("唤出快捷键已设为 " + value);
         SaveSettings();
@@ -401,7 +496,7 @@ public partial class MainWindow : Window
     {
         if (enabled && quickPreview is null)
         {
-            try { quickPreview = new QuickPreviewService(Dispatcher); }
+            try { quickPreview = new QuickPreviewService(Dispatcher, settings); }
             catch (Win32Exception exception)
             { SpacePreviewMenu.IsChecked = false; ShowNotice("无法启用 Space 文件预览：" + exception.Message); return; }
         }
@@ -424,10 +519,10 @@ public partial class MainWindow : Window
     }
 
     private void ShowNotice(string message) { Notice.Text = message; Notice.Visibility = Visibility.Visible; }
-    private void OnClosing(object? sender, CancelEventArgs e) { if (!exiting) { e.Cancel = true; Hide(); } }
+    private void OnClosing(object? sender, CancelEventArgs e) { if (!exiting) { e.Cancel = true; Dismiss(); } }
     private void OnExitClick(object sender, RoutedEventArgs e) => ExitLauncher();
     public void RequestExit() => ExitLauncher();
-    private void ExitLauncher() { if (exiting) return; exiting = true; Close(); Application.Current.Shutdown(); }
+    private void ExitLauncher() { if (exiting) return; exiting = true; CloseGlassPanel(focus: false); Close(); Application.Current.Shutdown(); }
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

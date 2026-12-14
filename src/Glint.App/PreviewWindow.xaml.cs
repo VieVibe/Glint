@@ -54,9 +54,32 @@ public partial class PreviewWindow : Window
         Activated += (_, _) => activated = true;
     }
 
+    internal IntPtr EnsurePreviewHandle(UserSettings? settings = null)
+    {
+        VerifyAccess();
+        var helper = new WindowInteropHelper(this);
+        if (helper.Handle != IntPtr.Zero) return helper.Handle;
+
+        // Creating the GPU target can itself retain shared sections and mutexes.
+        // Changing only the target after EnsureHandle is too late on affected drivers.
+        var previous = System.Windows.Media.RenderOptions.ProcessRenderMode;
+        try
+        {
+            System.Windows.Media.RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+            var handle = helper.EnsureHandle();
+            HwndSource.FromHwnd(handle).CompositionTarget.RenderMode = RenderMode.SoftwareOnly;
+            _ = new Glass(this, handle, Backdrop, Tint, settings ?? new UserSettings());
+            return handle;
+        }
+        finally
+        {
+            System.Windows.Media.RenderOptions.ProcessRenderMode = previous;
+        }
+    }
+
     public void ShowOnScreen(IntPtr ownerWindow)
     {
-        var handle = new WindowInteropHelper(this).EnsureHandle();
+        var handle = EnsurePreviewHandle();
         var area = Forms.Screen.FromHandle(ownerWindow).WorkingArea;
         SetWindowPos(handle, IntPtr.Zero, area.Left + 12, area.Top + 12, 0, 0, 0x0015);
         var scale = GetDpiForWindow(handle) / 96.0;

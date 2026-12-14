@@ -25,6 +25,14 @@ public sealed class SettingsStore(string directory)
                 .Select(alias => alias.Length > 40 ? alias[..40] : alias).Distinct(StringComparer.OrdinalIgnoreCase).Take(12).ToArray();
         settings.Aliases = aliases;
         if (settings.Hotkey is not ("Alt+Space" or "Ctrl+Alt+Space")) settings.Hotkey = "Alt+Space";
+        settings.GlassTransparency = Math.Clamp(settings.GlassTransparency, 0, UserSettings.MaxTransparency);
+        settings.BlurStrength = settings.StrongBlur switch
+        {
+            true => UserSettings.DefaultBlur,
+            false => 18,
+            null => Math.Clamp(settings.BlurStrength, 0, 100)
+        };
+        settings.StrongBlur = null;
         return settings;
     }
 

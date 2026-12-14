@@ -32,7 +32,11 @@ internal static class PreviewWindowChecks
                 SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
                 var preview = new PreviewWindow(Path.Combine(Path.GetTempPath(), "Glint-unopened-preview.txt"));
                 check(preview.Topmost && preview.ShowActivated, "快速预览默认置顶并请求激活");
-                new WindowInteropHelper(preview).EnsureHandle();
+                var previousMode = RenderOptions.ProcessRenderMode;
+                var handle = preview.EnsurePreviewHandle();
+                check(handle == preview.EnsurePreviewHandle() && RenderOptions.ProcessRenderMode == previousMode
+                    && HwndSource.FromHwnd(handle).CompositionTarget.RenderMode == RenderMode.SoftwareOnly,
+                    "预览复用窗口句柄并恢复进程渲染模式");
                 var closes = 0;
                 var deactivatedDuringClose = false;
                 preview.Closing += (_, _) =>
@@ -359,7 +363,7 @@ internal static class PreviewWindowChecks
     private static PreviewWindow Create(string path)
     {
         var preview = new PreviewWindow(path) { ShowInTaskbar = false, ShowActivated = false };
-        new WindowInteropHelper(preview).EnsureHandle();
+        preview.EnsurePreviewHandle();
         return preview;
     }
 

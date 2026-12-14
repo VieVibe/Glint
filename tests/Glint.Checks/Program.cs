@@ -83,6 +83,8 @@ internal static class Program
             Check(store.Load().SpacePreviewEnabled, "Space 预览默认启用");
             var settings = new UserSettings { Hotkey = "Ctrl+Alt+Space", SpacePreviewEnabled = false, PortableApps = [Path.Combine(directory, "便携工具", "demo.exe")], Usage = usage,
                 PinnedApps = new(StringComparer.OrdinalIgnoreCase) { "WECHAT" }, Aliases = aliases };
+            settings.GlassTransparency = 31;
+            settings.BlurStrength = 43;
             store.Save(settings);
             var loaded = store.Load();
             Check(loaded.Hotkey == settings.Hotkey && loaded.PortableApps.SequenceEqual(settings.PortableApps)
@@ -90,10 +92,18 @@ internal static class Program
             store.Save(loaded);
             Check(!File.Exists(store.FilePath + ".tmp"), "原子保存清理临时文件");
             Check(loaded.PinnedApps.Contains("wechat") && loaded.Aliases["CODE"].Contains("写代码"), "固定和别名兼容大小写并持久化");
+            Check(loaded.GlassTransparency == 31 && loaded.BlurStrength == 43, "玻璃透明度与磨砂强度持久化");
             Check(!loaded.SpacePreviewEnabled, "Space 预览开关持久化");
             File.WriteAllText(store.FilePath, "{\"Hotkey\":\"Alt+Space\",\"Usage\":{}}");
             var legacy = store.Load();
             Check(legacy.PinnedApps.Count == 0 && legacy.Aliases.Count == 0, "兼容旧版设置无需重置");
+            Check(legacy.GlassTransparency == UserSettings.DefaultTransparency && legacy.BlurStrength == UserSettings.DefaultBlur, "旧设置默认使用加强磨砂");
+            File.WriteAllText(store.FilePath, """{"StrongBlur":false}""");
+            Check(store.Load().BlurStrength == 18, "旧版轻柔磨砂保留为低强度");
+            legacy.BlurStrength = -20;
+            legacy.GlassTransparency = 120;
+            store.Save(legacy);
+            Check(store.Load().BlurStrength == 0 && store.Load().GlassTransparency == UserSettings.MaxTransparency, "玻璃透明度限制在有效范围");
             Check(legacy.SpacePreviewEnabled, "旧设置自动启用 Space 预览");
             File.WriteAllText(store.FilePath, "{\"PortableApps\":[null,\"\",\"demo.exe\",\"DEMO.EXE\"],\"Usage\":{\"code\":{\"Count\":-1},\"CODE\":{\"Count\":2147483647}},\"Aliases\":{\"code\":[null,\"\"],\"CODE\":[\"编辑\"]}}");
             var repaired = store.Load();

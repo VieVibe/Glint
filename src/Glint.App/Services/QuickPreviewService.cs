@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.CSharp.RuntimeBinder;
+using Glint.Core;
 
 namespace Glint.App.Services;
 
@@ -12,7 +12,13 @@ internal sealed class QuickPreviewService : IDisposable
     private bool disposed, pending;
     private int request;
 
-    public QuickPreviewService(Dispatcher dispatcher) => keyboard = new(dispatcher, Toggle);
+    private readonly UserSettings settings;
+
+    public QuickPreviewService(Dispatcher dispatcher, UserSettings settings)
+    {
+        this.settings = settings;
+        keyboard = new(dispatcher, Toggle);
+    }
 
     public bool Enabled
     {
@@ -33,7 +39,7 @@ internal sealed class QuickPreviewService : IDisposable
             if (disposed || current != request || !Enabled || file is null
                 || !ExplorerSelection.TryGetContext(out var active) || active != source) return;
             var preview = new PreviewWindow(file);
-            var previewHandle = new WindowInteropHelper(preview).EnsureHandle();
+            var previewHandle = preview.EnsurePreviewHandle(settings);
             window = preview;
             preview.Closed += (_, _) =>
             {

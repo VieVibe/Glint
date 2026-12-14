@@ -1,0 +1,53 @@
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'scripts/render-website.ps1'
+      - 'tests/check-website.ps1'
+      - '.github/workflows/website.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Publish Windows release]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: website
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Render latest stable release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tests/check-website.ps1
+          $releaseJson = gh api repos/VieVibe/Glint/releases/latest
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to read the latest Glint release.' }
+          $html = ./scripts/render-website.ps1 -Release ($releaseJson | ConvertFrom-Json)
+          Set-Content -LiteralPath website/index.html -Value $html -Encoding utf8 -NoNewline
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: website
+      - uses: actions/deploy-pages@v4
+        id: deployment
