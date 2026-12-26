@@ -29,3 +29,6 @@ Desktop.ini
 *.key
 *.snk
 .vscode/*.local.json
+
+# Local Codex workspace settings
+/.codex/
